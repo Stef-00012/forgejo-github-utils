@@ -51,6 +51,7 @@ export async function migrateRepoToForgejo(
 		payload,
 		{
 			headers: { Authorization: `token ${process.env.FORGEJO_TOKEN}` },
+			timeout: 60000,
 		},
 	);
 
@@ -75,10 +76,10 @@ export async function createForgejoPushMirror(repo: string, githubUrl: string) {
 	);
 }
 
-export async function deleteForgejoRepo(owner: string, repo: string): Promise<void> {
-	await axios.delete(`${process.env.FORGEJO_URL}/api/v1/repos/${owner}/${repo}`, {
+export async function deleteForgejoRepo(repo: string): Promise<void> {
+	await axios.delete(`${process.env.FORGEJO_URL}/api/v1/repos/${process.env.FORGEJO_USERNAME}/${repo}`, {
 		headers: { Authorization: `token ${process.env.FORGEJO_TOKEN}` },
 	});
 
-	console.log(`Deleted ${owner}/${repo}`);
+	console.log(`\x1b[32mDeleted ${process.env.FORGEJO_USERNAME}/${repo}`);
 }
