@@ -1,5 +1,5 @@
-import { createForgejoPushMirror, fetchForgejoRepos } from "./util/forgejo";
-import { fetchGithubRepos, migrateRepoToGithub } from "./util/github";
+import { createForgejoPushMirror, fetchForgejoRepos, migrateRepoToForgejo } from "../util/forgejo";
+import { fetchGithubRepos } from "../util/github";
 
 const requiredEnvs = [
 	"GITHUB_TOKEN",
@@ -20,24 +20,29 @@ async function main() {
 	const githubRepos = await fetchGithubRepos();
 	const forgejoRepos = await fetchForgejoRepos();
 
-	const githubNames = new Set(githubRepos.map((r) => r.name));
-	const missingRepos = forgejoRepos.filter((gr) => !githubNames.has(gr.name));
+	console.log({
+		github: githubRepos[0],
+		forgejo: forgejoRepos[0],
+	})
 
-	console.info(
-		`\x1b[32mFetched \x1b[0m${forgejoRepos.length} \x1b[32mrepos from Forgejo (\x1b[0m${missingRepos.length} \x1b[32mnot on GitHub)\x1b[0m`,
+	const forgejoNames = new Set(forgejoRepos.map(r => r.name));
+	const missingRepos = githubRepos.filter(gr =>
+		!forgejoNames.has(gr.name)
 	);
 
+	console.info(`\x1b[32mFetched \x1b[0m${githubRepos.length} \x1b[32mrepos from GitHub (\x1b[0m${missingRepos.length} \x1b[32mnot on Forgejo)\x1b[0m`);
+
 	for (const repo of missingRepos) {
-		console.info(`Migrating repo: \x1b[34m${repo.name} \x1b[0mto GitHub...`);
+		console.info(`Migrating repo: \x1b[34m${repo.name} \x1b[0mto Forgejo...`);
 
-		const forgejoRepoInfo = await migrateRepoToGithub(repo);
+		const forgejoRepoInfo = await migrateRepoToForgejo(repo);
 
-		console.info(`\x1b[32mMigrated repo: \x1b[34m${repo.name} \x1b[32mto GitHub\x1b[0m`);
+		console.info(`\x1b[32mMigrated repo: \x1b[34m${repo.name} \x1b[32mto Forgejo\x1b[0m`);
 
 		if (process.env.CREATE_FORGEJO_PUSH_MIRRORS === "true") {
 			await createForgejoPushMirror(
 				forgejoRepoInfo.repo,
-				forgejoRepoInfo.clone_url,
+				repo.clone_url
 			);
 
 			console.info(`\x1b[32mPush mirror rule created for repo: \x1b[34m${repo.name}\x1b[0m`);
@@ -47,4 +52,6 @@ async function main() {
 	}
 }
 
-main()
+main().catch(err => {
+	console.error('Error:', err?.response?.data || err);
+});

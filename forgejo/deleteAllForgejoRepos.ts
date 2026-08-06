@@ -1,5 +1,5 @@
 import type { AxiosError } from "axios";
-import { deleteForgejoRepo, fetchForgejoRepos } from "./util/forgejo";
+import { deleteForgejoRepo, fetchForgejoRepos } from "../util/forgejo";
 
 const requiredEnvs = [
 	"FORGEJO_URL",

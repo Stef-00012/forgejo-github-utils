@@ -1,7 +1,7 @@
-import type { ForgejoRepo } from "./types/forgejo";
-import type { GitHubRepo } from "./types/github";
-import { fetchForgejoRepos } from "./util/forgejo";
-import { fetchGithubRepos } from "./util/github";
+import type { ForgejoRepo } from "../types/forgejo";
+import type { GitHubRepo } from "../types/github";
+import { fetchForgejoRepos } from "../util/forgejo";
+import { fetchGithubRepos } from "../util/github";
 
 const requiredEnvs = [
 	"GITHUB_TOKEN",
